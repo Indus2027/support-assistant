@@ -50,3 +50,28 @@ When the API route returned HTTP 500, the chat screen displayed:
 After the error, I was able to type and send another message. The same error appeared because the API route was still returning HTTP 500.
 
 After restoring the normal API route, I sent a new message successfully and received the expected reply.
+
+## Assignment 1.4 — Connect Gemini
+
+### Real Gemini API Connection
+Connected the chat application to the Gemini API using the official `@google/genai` SDK. The API key is stored privately in `.env.local` and is not committed to GitHub.
+
+### Same Question — Three Attempts
+
+Question: What is artificial intelligence? Explain in simple words.
+
+**Attempt 1:** Gemini explained AI as computers learning and thinking like humans. It gave examples such as Netflix, Siri, Google Maps, and compared AI with a student who learns from mistakes.
+
+**Attempt 2:** Gemini gave a more detailed explanation, including a child learning to recognize cats and dogs. It also explained that AI does not have human feelings or consciousness.
+
+**Attempt 3:** The application displayed: "Something went wrong. Please try again." No Gemini answer was received in this attempt.
+
+**Comparison:** The first two answers explained the same concept differently. The second answer included more detail and examples, while the third attempt failed.
+
+### Karachi Gadgets Test
+
+**Question:** What do you know about Karachi Gadgets? Tell me about its products, prices, and location.
+
+**Gemini's Answer:** Gemini described Karachi Gadgets as an electronics and accessories retailer in Karachi. It listed mobile accessories, audio gear, smart wearables, gaming accessories, and lifestyle gadgets. It also claimed competitive pricing, discounts, nationwide COD delivery, and a Karachi warehouse or pickup point. However, it did not provide a verified address, official website, exact prices, or contact number.
+
+**Observation:** Gemini generated plausible general information without verifying the actual business details. Some claims about products, delivery, discounts, and its physical location may be inaccurate or unverified.
