@@ -11,6 +11,7 @@ export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [conversationId, setConversationId] = useState<string>();
 
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,7 +28,7 @@ export default function Chat() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ message, conversationId }),
       });
 
       if (!response.ok) {
@@ -36,6 +37,7 @@ export default function Chat() {
 
       const data = await response.json();
 
+      setConversationId(data.conversationId);
       setMessages((old) => [
         ...old,
         { role: "assistant", text: data.reply },
@@ -53,16 +55,35 @@ export default function Chat() {
     }
   }
 
+  function newChat() {
+    if (busy) return;
+
+    setMessages([]);
+    setText("");
+    setConversationId(undefined);
+  }
+
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-10">
       <section className="mx-auto flex min-h-[75vh] max-w-2xl flex-col rounded-2xl bg-white p-6 shadow-lg">
-        <header className="border-b border-slate-200 pb-4">
-          <h1 className="text-2xl font-bold text-slate-800">
-            Karachi Gadgets Support
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            How can we help you today?
-          </p>
+        <header className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-800">
+              Karachi Gadgets Support
+            </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              How can we help you today?
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={newChat}
+            disabled={busy}
+            className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+          >
+            New Chat
+          </button>
         </header>
 
         <div

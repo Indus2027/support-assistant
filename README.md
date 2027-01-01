@@ -75,3 +75,31 @@ Question: What is artificial intelligence? Explain in simple words.
 **Gemini's Answer:** Gemini described Karachi Gadgets as an electronics and accessories retailer in Karachi. It listed mobile accessories, audio gear, smart wearables, gaming accessories, and lifestyle gadgets. It also claimed competitive pricing, discounts, nationwide COD delivery, and a Karachi warehouse or pickup point. However, it did not provide a verified address, official website, exact prices, or contact number.
 
 **Observation:** Gemini generated plausible general information without verifying the actual business details. Some claims about products, delivery, discounts, and its physical location may be inaccurate or unverified.
+
+## Assignment 1.7 — New Chat Button
+
+### Conversation Memory Test
+
+**Message 1:** Mera naam Sana hai.
+
+**Message 2:** Mera naam kya hai?
+
+**Assistant's Answer Before New Chat:**
+Hello Sana! How can I help you with your order, products, or returns at Karachi Gadgets today?
+
+**Result:** PASS — The assistant remembered my name from the previous message in the same conversation.
+
+### New Chat Test
+
+After clicking the New Chat button, all previous messages and the conversation ID were cleared.
+
+**Question:** Mera naam kya hai?
+
+**Assistant's Answer After New Chat:**
+Main ye nahi bata sakta kyunki main sirf Karachi Gadgets ke orders, products aur returns se mutaliq sawalon mein aap ki madad kar sakta hoon.
+
+**Result:** PASS — The assistant did not remember my name after starting a new chat.
+
+### Final Result
+
+Conversation memory works correctly. The New Chat button clears both the displayed messages and the conversation ID. The system prompt is also sent with every API request.
