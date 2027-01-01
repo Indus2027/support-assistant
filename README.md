@@ -131,3 +131,62 @@ The page needs a buffer because network chunks can split a JSON message, so it w
 ### Final Result
 
 Streaming and error handling work correctly. The intentional test error was removed after testing.
+## Assignment 1.9 — Ticket Data Extraction
+
+The `/api/ticket` endpoint converts customer messages into structured support tickets. Zod `safeParse()` validates every AI response before it is returned.
+
+### Test 1 — English
+
+**Message:** My order KG-1001 is late. Please call me at 03001234567. I need it urgently.
+
+**Ticket:** category=order, urgent=true, summary=Customer reports that order KG-1001 is late and requests a call, orderId=KG-1001, language=English, phone=03001234567.
+
+**Result:** PASS — All fields correct.
+
+### Test 2 — English, missing order and phone
+
+**Message:** I received a damaged product. Please help me get a replacement.
+
+**Ticket:** category=product, urgent=false, summary=Customer received a damaged product and is requesting a replacement, orderId=null, language=English, phone=null.
+
+**Result:** PASS — Both missing fields correctly returned null.
+
+### Test 3 — Roman Urdu
+
+**Message:** Mera order KG-2045 abhi tak deliver nahi hua. Please meri delivery check karein.
+
+**Ticket:** category=order, urgent=false, summary=Customer is asking about the delayed delivery of order KG-2045, orderId=KG-2045, language=Roman Urdu, phone=null.
+
+**Result:** PASS — Order ID and language correct; missing phone returned null.
+
+### Test 4 — Roman Urdu, missing order ID
+
+**Message:** Mujhe aap ke product ki price maloom karni hai. Is number par rabta karein 03123456789.
+
+**Ticket:** category=product, urgent=false, summary=Customer is inquiring about the product price, orderId=null, language=Roman Urdu, phone=03123456789.
+
+**Result:** PASS — Phone extracted; missing order ID returned null.
+
+### Test 5 — Urdu, missing order and phone
+
+**Message:** مجھے اپنا پروڈکٹ واپس کرنا ہے کیونکہ وہ کام نہیں کر رہا۔
+
+**Ticket:** category=return, urgent=false, summary=Customer wants to return a product because it is not working, orderId=null, language=Urdu, phone=null.
+
+**Result:** PASS — Urdu detected correctly; both missing fields returned null.
+
+### Test 6 — English return request
+
+**Message:** I want to return order KG-3099 because I received the wrong item.
+
+**Ticket:** category=return, urgent=false, summary=Customer wants to return order KG-3099 due to receiving the wrong item, orderId=KG-3099, language=English, phone=null.
+
+**Result:** PASS — All fields correct; missing phone returned null.
+
+### Model Errors and Observations
+
+No incorrect fields or invented phone numbers or order IDs were observed in the six final tests. An additional Roman Urdu test also correctly identified the language as Roman Urdu.
+
+### Final Result
+
+PASS — All six final ticket tests returned correctly structured data. Missing information was returned as null. All responses were validated with Zod safeParse().
