@@ -103,3 +103,31 @@ Main ye nahi bata sakta kyunki main sirf Karachi Gadgets ke orders, products aur
 ### Final Result
 
 Conversation memory works correctly. The New Chat button clears both the displayed messages and the conversation ID. The system prompt is also sent with every API request.
+
+## Assignment 1.8 — Streaming and Error Handling
+
+### Streaming Test
+
+**Question:** Explain artificial intelligence in detail, including its history, machine learning, neural networks, large language models, applications, advantages, disadvantages, and future possibilities.
+
+**Observation:** The assistant's response arrived in multiple chunks instead of waiting for the entire response. Streaming was visible in two chunks during testing.
+
+**Result:** PASS — Streaming responses work.
+
+### Intentional Error Test
+
+An intentional error was triggered in `lib/chat.ts` immediately after the first text chunk.
+
+**Screen Message:** Something went wrong. Please try again.
+
+**Observation:** The partial response was replaced with a clean error message. A new message could be sent successfully after the error.
+
+**Result:** PASS — Error handling works and the chat remains usable.
+
+### Buffer Explanation
+
+The page needs a buffer because network chunks can split a JSON message, so it waits until a complete newline-terminated record is available before parsing it.
+
+### Final Result
+
+Streaming and error handling work correctly. The intentional test error was removed after testing.

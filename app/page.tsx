@@ -13,16 +13,30 @@ export default function Chat() {
   const [busy, setBusy] = useState(false);
   const [conversationId, setConversationId] = useState<string>();
 
+  function addToReply(more: string) {
+    setMessages((old) => {
+      const last = old[old.length - 1];
+      return [
+        ...old.slice(0, -1),
+        { ...last, text: last.text + more },
+      ];
+    });
+  }
+
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const message = text.trim();
-
     if (!message || busy) return;
 
     setText("");
     setBusy(true);
-    setMessages((old) => [...old, { role: "user", text: message }]);
+
+    setMessages((old) => [
+      ...old,
+      { role: "user", text: message },
+      { role: "assistant", text: "" },
+    ]);
 
     try {
       const response = await fetch("/api/chat", {
@@ -31,24 +45,58 @@ export default function Chat() {
         body: JSON.stringify({ message, conversationId }),
       });
 
-      if (!response.ok) {
+      if (!response.ok || !response.body) {
         throw new Error("Request failed");
       }
 
-      const data = await response.json();
+      const reader = response.body
+        .pipeThrough(new TextDecoderStream())
+        .getReader();
 
-      setConversationId(data.conversationId);
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += value;
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+
+        for (const line of lines) {
+          if (!line.trim()) continue;
+
+          const part = JSON.parse(line);
+
+          if (part.type === "text") addToReply(part.text);
+          if (part.type === "error") throw new Error(part.message);
+          if (part.type === "done") {
+            setConversationId(part.conversationId);
+          }
+        }
+      }
+
+      if (buffer.trim()) {
+        const part = JSON.parse(buffer);
+        if (part.type === "text") addToReply(part.text);
+        if (part.type === "error") throw new Error(part.message);
+        if (part.type === "done") {
+          setConversationId(part.conversationId);
+        }
+      }
+    } catch (error) {
+      console.error("Chat frontend error:", error);
+
+      const errorMessage =
+        error instanceof Error && error.message === "Request failed"
+          ? "Could not reach the server. Please try again."
+          : error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again.";
+
       setMessages((old) => [
-        ...old,
-        { role: "assistant", text: data.reply },
-      ]);
-    } catch {
-      setMessages((old) => [
-        ...old,
-        {
-          role: "assistant",
-          text: "Something went wrong. Please try again.",
-        },
+        ...old.slice(0, -1),
+        { role: "assistant", text: errorMessage },
       ]);
     } finally {
       setBusy(false);
@@ -57,7 +105,6 @@ export default function Chat() {
 
   function newChat() {
     if (busy) return;
-
     setMessages([]);
     setText("");
     setConversationId(undefined);
@@ -108,15 +155,11 @@ export default function Chat() {
               <p className="mb-1 text-xs font-semibold">
                 {message.role === "user" ? "You" : "Assistant"}
               </p>
-              <p className="whitespace-pre-wrap">{message.text}</p>
+              <p className="whitespace-pre-wrap">
+                {message.text || (busy ? "..." : "")}
+              </p>
             </div>
           ))}
-
-          {busy && (
-            <p className="text-sm font-medium text-blue-600">
-              Thinking...
-            </p>
-          )}
         </div>
 
         <form onSubmit={send} className="flex gap-2 border-t pt-4">
