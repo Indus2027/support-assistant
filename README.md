@@ -190,3 +190,97 @@ No incorrect fields or invented phone numbers or order IDs were observed in the 
 ### Final Result
 
 PASS — All six final ticket tests returned correctly structured data. Missing information was returned as null. All responses were validated with Zod safeParse().
+
+## Assignment 1.11 — Tool Calling and Tool Loop
+
+The chatbot uses Gemini function calling with two tools: `get_product_price` and `get_order_status`. Tool inputs are validated with Zod before execution. The tool loop is limited to five rounds.
+
+### Test 1 — Mobile Price
+
+**Message:** What is the price of a mobile?
+
+**Expected Tool:** `get_product_price`
+
+**Actual Tool:** `get_product_price`
+
+**Assistant Response:** The price of a mobile is 25,000 PKR. Let me know if you need help with anything else!
+
+**Result:** PASS — Correct price returned.
+
+### Test 2 — Windows Laptop Price
+
+**Message:** What is the price of Windows laptop?
+
+**Expected Tool:** `get_product_price`
+
+**Actual Tool:** `get_product_price`
+
+**Assistant Response:** The price of a Windows laptop is 85,000 PKR. Let me know if you would like to know anything else about our products!
+
+**Result:** PASS — Correct price returned.
+
+### Test 3 — Bluetooth Headphones Price
+
+**Message:** What is the price of Bluetooth headphones?
+
+**Expected Tool:** `get_product_price`
+
+**Actual Tool:** `get_product_price`
+
+**Assistant Response:** The price of Bluetooth headphones is 5,000 PKR. Let me know if you need assistance with anything else!
+
+**Result:** PASS — Correct price returned.
+
+### Test 4 — Order Status
+
+**Message:** Where is my order KG-1001?
+
+**Expected Tool:** `get_order_status`
+
+**Actual Tool:** `get_order_status`
+
+**Assistant Response:** Your order KG-1001 has been shipped and is scheduled to arrive on Tuesday. Let me know if you need help with anything else!
+
+**Result:** PASS — Correct order status returned.
+
+### Test 5 — External Storage Information
+
+**Message:** How much external storage does a Windows laptop have?
+
+**Expected Tool:** No tool call.
+
+**Actual Tool:** None expected.
+
+**Assistant Response:** I'm sorry, but I can only provide information about product prices, order statuses, and returns. Let me know if you would like to check the price of any of our items!
+
+**Result:** PASS — No storage capacity was invented.
+
+### Test 6 — Android Mobile RAM
+
+**Message:** How much RAM does your Android mobile have?
+
+**Expected Tool:** No tool call.
+
+**Actual Tool:** None expected.
+
+**Assistant Response:** I don't have the details for the RAM specifications of our products. However, I can help you with product prices or order status if you need assistance.
+
+**Result:** PASS — No RAM specification was invented.
+
+### Test 7 — Unavailable Product
+
+**Message:** What is the price of a gaming console?
+
+**Expected Tool:** `get_product_price`
+
+**Actual Tool:** `get_product_price`
+
+**Tool Argument:** `{"productName":"gaming console"}`
+
+**Assistant Response:** I'm sorry, but we could not find a gaming console in our product list. Let me know if you need help with a different product!
+
+**Result:** PASS — Tool call confirmed in terminal logs. The unavailable product was handled honestly without inventing a price.
+
+### Final Result
+
+PASS — All seven functional tests produced the expected behavior. Product prices and order status were returned correctly, unsupported specifications were not invented, and unavailable products were handled honestly. ESLint, production build, and TypeScript checks passed.
