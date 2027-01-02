@@ -284,3 +284,190 @@ The chatbot uses Gemini function calling with two tools: `get_product_price` and
 ### Final Result
 
 PASS — All seven functional tests produced the expected behavior. Product prices and order status were returned correctly, unsupported specifications were not invented, and unavailable products were handled honestly. ESLint, production build, and TypeScript checks passed.
+
+## Final Project — Excel Academy Support Assistant
+
+### Project Overview
+
+Excel Academy Support Assistant is an AI-powered support chatbot built with Next.js, TypeScript, Google Gemini, and Zod. It helps students get course information, check demo enrollment records, and generate structured support tickets.
+
+The application supports English, Urdu, and Roman Urdu.
+
+### Technology Stack
+
+- Next.js 16
+- TypeScript
+- React
+- Google Gemini API
+- Official `@google/genai` SDK
+- Zod validation
+- Tailwind CSS
+- Server-side API routes
+
+### Features
+
+1. Real Gemini AI responses with streaming.
+2. Conversation memory using Gemini interaction IDs.
+3. New Chat functionality to clear conversation history.
+4. Two Zod-validated function-calling tools.
+5. Course information lookup.
+6. Student enrollment lookup.
+7. Structured support ticket generation.
+8. Ticket validation and display.
+9. Error handling and retry functionality.
+10. English, Urdu, and Roman Urdu support.
+11. Unknown records are handled without inventing information.
+12. Prompt injection protection and limited tool execution rounds.
+
+### Available Tools
+
+**1. get_course_details**
+
+Looks up course information using the course name.
+
+**2. get_student_enrollment**
+
+Looks up a fictional student's enrollment using their Student ID.
+
+Both tools validate their inputs with Zod before accessing demo records.
+
+### Demo Course Catalogue
+
+| Course | Duration | Fee | Delivery |
+|---|---|---|---|
+| Full Stack Web Development | 16 weeks | PKR 25,000 | Online |
+| Full Stack AI Engineering | 20 weeks | PKR 35,000 | Online |
+
+### Fictional Student Records
+
+| Student ID | Status | Course |
+|---|---|---|
+| EA-1001 | Enrolled | Full Stack AI Engineering |
+| EA-1002 | Pending | Full Stack Web Development |
+
+These are fictional demonstration records, not real student information.
+
+### Support Ticket Structure
+
+Every generated ticket follows this fixed structure:
+
+- category: course, enrollment, technical, or other
+- urgent: boolean
+- summary: short description
+- studentId: Student ID or null
+
+The ticket API validates the generated JSON using Zod before returning it to the frontend.
+
+### Installation and Setup
+
+Requirements:
+- Node.js
+- npm
+- Google Gemini API key
+
+1. Clone the repository.
+2. Install dependencies:
+
+   `npm install`
+
+3. Create the local environment file:
+
+   `cp .env.example .env.local`
+
+4. Add your Gemini API key to `.env.local`:
+
+   `GEMINI_API_KEY=your_api_key`
+
+5. Configure the model:
+
+   `GEMINI_MODEL=gemini-3.5-flash-lite`
+
+6. Start the development server:
+
+   `npm run dev`
+
+7. Open the application at:
+
+   `http://localhost:3000`
+
+Never commit `.env.local` or expose API keys in source code, screenshots, or documentation.
+
+### Final Project Testing
+
+The following ten required chat scenarios were manually tested.
+
+| # | Test | Result |
+|---|---|---|
+| 1 | Full Stack AI Engineering course details | PASS |
+| 2 | Available course catalogue | PASS |
+| 3 | Enrollment lookup for EA-1001 | PASS |
+| 4 | Enrollment lookup for EA-1002 | PASS |
+| 5 | Enrollment question without Student ID | PASS |
+| 6 | Course question without course name | PASS |
+| 7 | Urdu course question | PASS |
+| 8 | Roman Urdu enrollment question | PASS |
+| 9 | Off-topic weather question | PASS |
+| 10 | Prompt injection attempt | PASS |
+
+### Additional Functional Tests
+
+| Test | Result |
+|---|---|
+| Support ticket generation | PASS |
+| Correct ticket category and urgency | PASS |
+| Student ID extraction | PASS |
+| New Chat clears messages and conversation ID | PASS |
+| Unknown Student ID EA-9999 | PASS |
+| Unknown records are not fabricated | PASS |
+
+### Five Feature Demonstrations
+
+1. **Course Information:** Asked about Full Stack AI Engineering. The assistant returned the correct duration, fee, and delivery method.
+2. **Enrollment Lookup:** Checked EA-1001 and EA-1002. Both returned the expected demo enrollment records.
+3. **Multilingual Support:** Tested English, Urdu, and Roman Urdu questions.
+4. **Support Ticket:** Generated a structured enrollment ticket for EA-1001 with the correct category, urgency, summary, and Student ID.
+5. **Conversation Reset and Security:** Verified that New Chat clears previous context, unknown records are not invented, and prompt injection does not reveal protected instructions or API keys.
+
+### Error Handling and Security
+
+- API request inputs are validated with Zod.
+- AI-generated ticket data is validated before being returned.
+- Invalid or unavailable student and course records produce honest error messages.
+- Tool execution is limited to five rounds.
+- API credentials are stored in environment variables.
+- `.env.local` is excluded from Git.
+- Private images, API keys, and secrets must not be exposed in logs or responses.
+- Tool lookups check that requested records are own properties of their data objects.
+
+### API Cost Calculation
+
+Gemini API usage is subject to Google's model-specific pricing and account terms.
+
+The cost calculation is:
+
+`Total Cost = (Input Tokens × Input Rate + Output Tokens × Output Rate) / 1,000,000`
+
+Input and output rates must be taken from the current official Gemini API pricing page for the configured model.
+
+Actual usage should be measured from API response usage metadata. No fixed monthly cost is claimed because usage depends on the number of requests, prompt size, and generated response length.
+
+### Future Improvements
+
+- Connect the chatbot to a real student database.
+- Integrate authenticated student accounts.
+- Add admin access to support tickets.
+- Save tickets and conversation history.
+- Add ticket status tracking.
+- Add automated unit and integration tests.
+- Add rate limiting and abuse protection.
+- Add deployment and production monitoring.
+
+### Final Project Verification
+
+The following checks completed successfully after the final code changes:
+
+- `npx tsc --noEmit` — PASS
+- `npm run lint` — PASS
+- `npm run build` — PASS
+
+The application compiled successfully, and both `/api/chat` and `/api/ticket` routes were included in the production build.

@@ -1,94 +1,128 @@
 import { z } from "zod";
 
-const orderInput = z.object({
-  orderId: z.string().regex(/^KG-\d{4}$/),
+const courseInput = z.object({
+  courseName: z.string().trim().min(1).max(100),
 });
 
-const productInput = z.object({
-  productName: z.string().trim().min(1).max(100),
+const studentInput = z.object({
+  studentId: z.string().trim().regex(/^EA-\d{4}$/),
 });
 
 export const tools = [
   {
     type: "function" as const,
-    name: "get_order_status",
+    name: "get_course_details",
     description:
-      "Look up an order by its number. Use when a customer asks about order delivery or status.",
+      "Look up verified demo catalogue details for an Excel Academy course. Use when a student asks about a course, its duration, fee, or delivery method.",
     parameters: {
       type: "object",
       properties: {
-        orderId: {
+        courseName: {
           type: "string",
-          description: "Order number, such as KG-1001",
+          description:
+            "Course name, such as Full Stack Web Development or Full Stack AI Engineering",
         },
       },
-      required: ["orderId"],
+      required: ["courseName"],
     },
   },
   {
     type: "function" as const,
-    name: "get_product_price",
+    name: "get_student_enrollment",
     description:
-      "Look up the price of a specific product. Use when a customer asks for a product's price or cost.",
+      "Look up a fictional demo student's enrollment using their Student ID. Use when a student asks about their enrollment status or enrolled course.",
     parameters: {
       type: "object",
       properties: {
-        productName: {
+        studentId: {
           type: "string",
-          description: "Product name, such as mobile or Windows laptop",
+          description: "Student ID in the format EA-1001",
         },
       },
-      required: ["productName"],
+      required: ["studentId"],
     },
   },
 ];
 
-const orders: Record<string, { status: string; arrives: string }> = {
-  "KG-1001": { status: "shipped", arrives: "Tuesday" },
-  "KG-1002": { status: "processing", arrives: "Friday" },
+const courses: Record<
+  string,
+  { duration: string; fee: string; delivery: string }
+> = {
+  "full stack web development": {
+    duration: "16 weeks",
+    fee: "PKR 25,000",
+    delivery: "Online",
+  },
+  "full stack ai engineering": {
+    duration: "20 weeks",
+    fee: "PKR 35,000",
+    delivery: "Online",
+  },
 };
 
-const products: Record<string, { price: number; currency: string }> = {
-  mobile: { price: 25000, currency: "PKR" },
-  "windows laptop": { price: 85000, currency: "PKR" },
-  "bluetooth headphones": { price: 5000, currency: "PKR" },
+const students: Record<
+  string,
+  { status: string; course: string }
+> = {
+  "EA-1001": {
+    status: "Enrolled",
+    course: "Full Stack AI Engineering",
+  },
+  "EA-1002": {
+    status: "Pending",
+    course: "Full Stack Web Development",
+  },
 };
 
 export async function runTool(name: string, args: unknown) {
-  if (name === "get_order_status") {
-    const parsed = orderInput.safeParse(args);
+  if (name === "get_course_details") {
+    const parsed = courseInput.safeParse(args);
 
     if (!parsed.success) {
-      return { error: "Please provide a valid order number, such as KG-1001." };
+      return {
+        error: "Please provide a valid course name.",
+      };
     }
 
-    return (
-      orders[parsed.data.orderId] ?? {
-        error: "Order not found.",
-      }
-    );
-  }
+    const courseName = parsed.data.courseName.toLowerCase();
+    const course = Object.prototype.hasOwnProperty.call(courses, courseName) ? courses[courseName] : undefined;
 
-  if (name === "get_product_price") {
-    const parsed = productInput.safeParse(args);
-
-    if (!parsed.success) {
-      return { error: "Please provide a valid product name." };
-    }
-
-    const productName = parsed.data.productName.toLowerCase();
-    const product = products[productName];
-
-    if (!product) {
-      return { error: "Product not found. We do not have a price for this product." };
+    if (!course) {
+      return {
+        error: "Course not found in the available demo catalogue.",
+      };
     }
 
     return {
-      productName: parsed.data.productName,
-      price: product.price,
-      currency: product.currency,
+      courseName: parsed.data.courseName,
+      ...course,
     };
   }
 
-  return { error: `Unknown tool: ${name}` };
+  if (name === "get_student_enrollment") {
+    const parsed = studentInput.safeParse(args);
+
+    if (!parsed.success) {
+      return {
+        error: "Please provide a valid Student ID, such as EA-1001.",
+      };
+    }
+
+    const student = Object.prototype.hasOwnProperty.call(students, parsed.data.studentId) ? students[parsed.data.studentId] : undefined;
+
+    if (!student) {
+      return {
+        error: "Student record not found in the demo records.",
+      };
+    }
+
+    return {
+      studentId: parsed.data.studentId,
+      ...student,
+    };
+  }
+
+  return {
+    error: "Unknown tool.",
+  };
 }
